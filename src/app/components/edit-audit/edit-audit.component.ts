@@ -9,6 +9,7 @@ import { AuditItem } from 'src/app/interfaces/audit-item';
 import { ItemReport } from 'src/app/interfaces/item-report';
 import { AuditService } from 'src/app/services/audit.service';
 import { CkeditorComponent } from '../ckeditor/ckeditor.component';
+import { AuditorChangeReasonDialogComponent } from './auditor-change-reason-dialog/auditor-change-reason-dialog.component';
 import { FileService } from 'src/app/services/file.service';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
@@ -31,7 +32,7 @@ export class EditAuditComponent implements OnInit {
   
   @Output() onFileSelected = new EventEmitter()
   @Output() onDeleteFile = new EventEmitter()
-  @Output() onItemAuditorChange = new EventEmitter<{ event: any, index: number }>()
+  @Output() onItemAuditorChange = new EventEmitter<{ event: any, index: number, reason: string, prevAuditor: Auditor | null }>()
   @Output() onAddNewItem = new EventEmitter<{event: any, error: Error}>()
 
   auditForm: FormGroup;
@@ -86,9 +87,33 @@ export class EditAuditComponent implements OnInit {
   itemAuditorChange(event: any, index: number) {
     if(!this.isAuditorEnabled) return
 
-    const selectedAuditor = event.value
-    this.auditItemsFormArr.at(index).get('auditor').setValue(selectedAuditor)
-    this.onItemAuditorChange.emit({ event, index })
+    const selectedAuditor = event.value as Auditor | null
+    const prevAuditor = (this.audit.auditItems[index]?.auditor || null) as Auditor | null
+
+    // No-op: mismo auditor, no se toca nada (ni foto ni maestro).
+    if (prevAuditor?.id && selectedAuditor?.id && prevAuditor.id === selectedAuditor.id) return
+
+    // Motivo obligatorio en modal (ISO 19011: cambio de equipo debe documentarse).
+    // Solo foto actual: el maestro `auditors` nunca se modifica desde aquí.
+    this.matDialog.open<AuditorChangeReasonDialogComponent, any, string | null>(AuditorChangeReasonDialogComponent, {
+      width: '480px',
+      disableClose: true,
+      data: {
+        prevAuditor,
+        newAuditor: selectedAuditor,
+        auditItemName: this.audit.auditItems[index]?.name,
+      },
+    }).afterClosed().pipe(take(1)).subscribe((reason) => {
+      const cleanReason = (reason || '').trim()
+      if (!cleanReason || cleanReason.length < 3) {
+        // Cancela sin mutar: revertimos el select a la foto actual.
+        this.auditItemsFormArr.at(index).get('auditor').setValue(prevAuditor)
+        return
+      }
+
+      this.auditItemsFormArr.at(index).get('auditor').setValue(selectedAuditor)
+      this.onItemAuditorChange.emit({ event, index, reason: cleanReason, prevAuditor })
+    })
   }
 
   onShowEditor(auditItem: AuditItem) {

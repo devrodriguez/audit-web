@@ -31,6 +31,7 @@ import { EditAuditorDialogComponent } from './pages/auditor/edit/edit-auditor-di
 import { ExperienceComponent } from './pages/auditor/experience/experience.component';
 import { EditItemComponent } from './pages/edit-items/edit-item.component';
 import { EditAuditComponent } from './components/edit-audit/edit-audit.component';
+import { AuditorChangeReasonDialogComponent } from './components/edit-audit/auditor-change-reason-dialog/auditor-change-reason-dialog.component';
 import { LoginComponent } from './pages/login/login.component';
 import { CkeditorComponent } from './components/ckeditor/ckeditor.component';
 import { AuditReportComponent } from './pages/reports/audit-report/audit-report.component';
@@ -49,6 +50,7 @@ import { PageDescriptionComponent } from './components/page-description/page-des
     ExperienceComponent,
     EditItemComponent,
     EditAuditComponent,
+    AuditorChangeReasonDialogComponent,
     LoginComponent, 
     CkeditorComponent,
     AuditReportComponent,
