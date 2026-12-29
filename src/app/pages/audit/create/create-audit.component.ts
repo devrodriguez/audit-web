@@ -8,6 +8,7 @@ import { Enterprise } from 'src/app/interfaces/enterprise';
 import { AuditItem } from 'src/app/interfaces/audit-item';
 import { AuditService } from 'src/app/services/audit.service';
 import { AuditorService } from 'src/app/services/auditor.service';
+import { AuthService } from 'src/app/services/auth.service';
 import { EnterpriseService } from 'src/app/services/enterprise.service';
 import { GoalsService } from 'src/app/services/goals.service';
 import { FileService } from 'src/app/services/file.service';
@@ -56,6 +57,7 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
     private notifySrv: NotificationService,
     private auditSrv: AuditService,
     private auditorSrv: AuditorService,
+    private authSrv: AuthService,
     private enterpriseSrv: EnterpriseService,
     private goalSrv: GoalsService,
     private fileSrv: FileService,
@@ -297,8 +299,31 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
     this.auditCandidate.auditItems[index].auditor = event.value
   }
 
-  onItemAuditorChange({ event, index }) {
-    this.auditEditable.auditItems[index].auditor = event.value
+  onItemAuditorChange({ event, index, reason, prevAuditor }: { event: any, index: number, reason: string, prevAuditor: Auditor | null }) {
+    if (this.auditEditable.status === AUDIT_STATUS_COMPLETED) return
+
+    const nextAuditor = event.value as Auditor | null
+    const cleanReason = (reason || '').trim()
+    if (!cleanReason) return
+
+    // Solo foto actual: se muta el snapshot embebido en este audit.
+    // El documento maestro en `auditors` se conserva intacto.
+    const prevSnapshot = prevAuditor ?? this.auditEditable.auditItems[index].auditor ?? null
+    this.auditEditable.auditItems[index].auditor = nextAuditor
+
+    const entry = {
+      auditId: this.auditEditable.id,
+      auditItemId: this.auditEditable.auditItems[index]?.id,
+      auditItemName: this.auditEditable.auditItems[index]?.name,
+      prevAuditor: prevSnapshot,
+      newAuditor: nextAuditor,
+      changedBy: this.authSrv?.userData?.email,
+      changedAt: new Date().getTime(),
+      reason: cleanReason,
+    }
+    this.auditEditable.auditorChangeLog = [...(this.auditEditable.auditorChangeLog || []), entry]
+    console.info('[auditor-change]', entry)
+
     this.auditSrv
       .upsertAudit(this.auditEditable)
       .then(res => {
@@ -306,6 +331,9 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
       })
       .catch(err => {
         console.error(err)
+        // Revertimos la foto actual ante fallo de persistencia.
+        this.auditEditable.auditItems[index].auditor = prevSnapshot
+        this.auditEditable.auditorChangeLog.pop()
         this.notifySrv.showError('Can not update auditor!')
       })
   }
