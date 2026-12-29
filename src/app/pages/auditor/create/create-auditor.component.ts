@@ -15,6 +15,7 @@ import { ConfirmationDialogComponent } from 'src/app/components/auditor-delete-c
 })
 export class AuditorComponent implements OnInit {
   public auditors$: Observable<Auditor[]>
+  public loading: boolean = false
 
   constructor(
     private readonly matSnackBar: MatSnackBar,
@@ -27,19 +28,23 @@ export class AuditorComponent implements OnInit {
   }
 
   createAuditor() {
+    this.loading = true;
     this.matDialog.open(EditAuditorDialogComponent, {
       width: '480px',
       data: {}
     })
     .afterClosed()
     .subscribe(saved => {
+      this.loading = false;
       if (saved) {
         this.presentSnackBar('Auditor created!')
+        this.loadAuditors()
       }
     })
   }
 
   deleteAuditor(auditor: Auditor) {
+    this.loading = true;
     this.matDialog.open(ConfirmationDialogComponent, {
       width: '400px',
       data: {
@@ -49,6 +54,7 @@ export class AuditorComponent implements OnInit {
         cancelText: 'Cancelar'
       }
     }).afterClosed().subscribe((result) => {
+      this.loading = false;
       if (result?.confirmed) {
         this.auditorSrv
         .removeAuditor(auditor.id)
@@ -65,12 +71,14 @@ export class AuditorComponent implements OnInit {
   }
 
   editAuditor(auditor: Auditor) {
+    this.loading = true;
     this.matDialog.open(EditAuditorDialogComponent, {
       width: '480px',
       data: { auditor }
     })
     .afterClosed()
     .subscribe(saved => {
+      this.loading = false;
       if (saved) {
         this.presentSnackBar('Auditor updated!')
       }
