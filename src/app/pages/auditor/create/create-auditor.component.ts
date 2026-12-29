@@ -14,6 +14,7 @@ import { EditAuditorDialogComponent } from '../edit/edit-auditor-dialog.componen
 })
 export class AuditorComponent implements OnInit {
   public auditors$: Observable<Auditor[]>
+  public loading: boolean = false
 
   constructor(
     private readonly matSnackBar: MatSnackBar,
@@ -26,36 +27,45 @@ export class AuditorComponent implements OnInit {
   }
 
   createAuditor() {
+    this.loading = true;
     this.matDialog.open(EditAuditorDialogComponent, {
       width: '480px',
       data: {}
     })
     .afterClosed()
     .subscribe(saved => {
+      this.loading = false;
       if (saved) {
         this.presentSnackBar('Auditor created!')
+        this.loadAuditors()
       }
     })
   }
 
   deleteAuditor(auditor: Auditor) {
+    this.loading = true;
     this.auditorSrv
     .removeAuditor(auditor.id)
     .then(res => {
       this.presentSnackBar('Auditor deleted!')
+      this.loadAuditors()
     })
     .catch(err => {
       console.error(err)
+      this.presentSnackBar('Error deleting auditor')
     })
+    .finally(() => this.loading = false)
   }
 
   editAuditor(auditor: Auditor) {
+    this.loading = true;
     this.matDialog.open(EditAuditorDialogComponent, {
       width: '480px',
       data: { auditor }
     })
     .afterClosed()
     .subscribe(saved => {
+      this.loading = false;
       if (saved) {
         this.presentSnackBar('Auditor updated!')
       }
