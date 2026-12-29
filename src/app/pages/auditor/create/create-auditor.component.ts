@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { Auditor } from 'src/app/interfaces/auditor';
 import { AuditorService } from 'src/app/services/auditor.service';
 import { EditAuditorDialogComponent } from '../edit/edit-auditor-dialog.component';
+import { ConfirmationDialogComponent } from 'src/app/components/auditor-delete-confirmation/confirmation-dialog.component';
 
 @Component({
   selector: 'app-auditor',
@@ -44,17 +45,29 @@ export class AuditorComponent implements OnInit {
 
   deleteAuditor(auditor: Auditor) {
     this.loading = true;
-    this.auditorSrv
-    .removeAuditor(auditor.id)
-    .then(res => {
-      this.presentSnackBar('Auditor deleted!')
-      this.loadAuditors()
+    this.matDialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Confirmar eliminación',
+        message: `¿Está seguro que desea eliminar al auditor "${auditor.name} ${auditor.lastName}"?`,
+        confirmText: 'Eliminar',
+        cancelText: 'Cancelar'
+      }
+    }).afterClosed().subscribe((result) => {
+      this.loading = false;
+      if (result?.confirmed) {
+        this.auditorSrv
+        .removeAuditor(auditor.id)
+        .then(res => {
+          this.presentSnackBar('Auditor deleted!')
+          this.loadAuditors()
+        })
+        .catch(err => {
+          console.error(err)
+          this.presentSnackBar('Error deleting auditor')
+        })
+      }
     })
-    .catch(err => {
-      console.error(err)
-      this.presentSnackBar('Error deleting auditor')
-    })
-    .finally(() => this.loading = false)
   }
 
   editAuditor(auditor: Auditor) {
