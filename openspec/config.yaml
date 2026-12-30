@@ -1,32 +1,15 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  AuditWeb es una aplicación Angular 16 + Firebase (Firestore, Auth, Storage) para gestionar auditorías de empresas.
+  Roles: ADMIN (gestiona auditorías, auditores, ítems y reportes) y AUDITOR (consulta y completa sus ítems asignados).
+  Las auditorías tienen estado pending o completed; al completarse guardan completedAt.
+  Los históricos de auditoría conservan el nombre del auditor con el que fueron firmados; el email del auditor es su llave de acceso.
+  Los specs en openspec/specs/ son la fuente de verdad del comportamiento. El código es último recurso de lectura.
+  Priorizar valor para el usuario, evitar solapamiento entre features, mantener consistencia con capacidades existentes y mantener el producto mantenible.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  proposal:
+    - Invocar al subagente product-designer después de redactar proposal.md y antes de generar specs, design o tasks.
+    - Si product-designer devuelve REJECT o REDESIGN, detener el flujo y consultar al usuario antes de continuar.
+    - Si devuelve APPROVE WITH CONDITIONS, incorporar las condiciones en los artifacts.

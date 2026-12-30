@@ -52,5 +52,4 @@ Thumbs.db
 .runtimeconfig.json
 /ckeditor5/node_modules
 
-# Opencode
-/.opencode
+
