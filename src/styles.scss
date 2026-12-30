@@ -1,6 +1,12 @@
 @import 'mixins';
 @import "~@angular/material/prebuilt-themes/indigo-pink.css";
 
+/*
+ * Responsive breakpoints used across the app:
+ * - 768px: mobile adjustments
+ * - 992px: layout/container adjustments
+ */
+
 /* Font Face */
 @font-face {
     font-family: 'Gilroy Regular';
