@@ -17,13 +17,12 @@
 
 // Button styles to ensure no white borders
 .toolbar-button {
-    // Remove any default borders
     border: none;
-    // Ensure transparent background for mat-button
-    &.mat-button {
-        background: transparent;
-        &:hover {
-            background: rgba(0,0,0,0.04);
-        }
-    }
+    outline: none !important;
+}
+
+// Active route highlight
+.toolbar-button.active {
+    background: rgba(255,255,255,0.2);
+    font-weight: 500;
 }
