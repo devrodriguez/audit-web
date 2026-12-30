@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 import { AuthService } from './services/auth.service';
 
 @Component({
@@ -6,12 +8,21 @@ import { AuthService } from './services/auth.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit {
-  constructor(public authSrv: AuthService) {
-    console.log('on app component: ', this.authSrv.userData)
-  }
+export class AppComponent implements OnInit, OnDestroy {
+  showNavbar: boolean = false
+  private routerSub?: Subscription
+
+  constructor(public authSrv: AuthService, private router: Router) {}
 
   ngOnInit(): void {
-    console.log('on app component init: ', this.authSrv.userData)
+    this.routerSub = this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        this.showNavbar = !event.urlAfterRedirects.startsWith('/login')
+      })
+  }
+
+  ngOnDestroy(): void {
+    this.routerSub?.unsubscribe()
   }
 }
