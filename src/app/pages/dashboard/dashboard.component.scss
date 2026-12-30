@@ -9,6 +9,20 @@
   align-items: stretch;
 }
 
+.two-col > * {
+  min-width: 0;
+}
+
+@media screen and (max-width: 992px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .right {
+    width: 100%;
+  }
+}
+
 .left {
   display: flex;
   flex-direction: column;
