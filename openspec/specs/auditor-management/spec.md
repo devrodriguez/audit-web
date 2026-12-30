@@ -61,3 +61,18 @@ El sistema SHALL informar al ADMIN cuando el guardado falle y SHALL mantener el 
 #### Scenario: Fallo de guardado
 - **WHEN** ocurre un error al persistir los cambios
 - **THEN** el sistema muestra un mensaje de error y no cierra el dialogo ni altera la lista
+
+### Requirement: Eliminar auditor con confirmacion
+El sistema SHALL permitir a un usuario ADMIN eliminar un auditor existente previa confirmacion explicita.
+
+#### Scenario: Confirmar eliminacion
+- **WHEN** el ADMIN elige Eliminar en el menu de un auditor y confirma la accion
+- **THEN** el sistema elimina el documento del auditor, muestra el aviso "Auditor eliminado" y recarga la lista
+
+#### Scenario: Cancelar eliminacion
+- **WHEN** el ADMIN abre la confirmacion de eliminacion y cancela
+- **THEN** el sistema no elimina al auditor y la lista permanece igual
+
+#### Scenario: Fallo al eliminar
+- **WHEN** ocurre un error al persistir la eliminacion
+- **THEN** el sistema muestra el aviso "No se pudo eliminar el auditor" y conserva al auditor en la lista
