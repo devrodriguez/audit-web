@@ -1,17 +1,17 @@
 <app-navbar></app-navbar>
 <div class="container">
-    <app-page-description title="Detalle de auditoria"
-        subtitle="Visualice el detalle de las auditorias"></app-page-description>
+    <app-page-description title="Detalle de auditoría"
+        subtitle="Consulte el detalle de las auditorías"></app-page-description>
     <mat-accordion class="mat-accordion-container" multi>
         <mat-expansion-panel hideToggle *ngFor="let audit of auditsList$ | async">
             <mat-expansion-panel-header>
                 <mat-panel-title><strong>{{audit?.enterprise?.name}}</strong></mat-panel-title>
                 <mat-panel-description>
                     <span>{{audit?.auditType?.name}}</span>
-                    <span>Created at &nbsp;<strong>{{audit.createdAt | date: 'dd/MM/yyyy'}}</strong></span>
+                    <span>Creada el &nbsp;<strong>{{audit.createdAt | date: 'dd/MM/yyyy'}}</strong></span>
                     <mat-chip-listbox>
                         <mat-chip-option [selected]="audit?.status === 'completed'"
-                            disabled>{{audit.status}}</mat-chip-option>
+                            disabled>{{ audit.status | auditStatus }}</mat-chip-option>
                     </mat-chip-listbox>
                 </mat-panel-description>
             </mat-expansion-panel-header>
@@ -25,8 +25,9 @@
                         [isTitleEnabled]="false"
                         [isEditorEnabled]="false"></app-edit-audit>
                 </div>
-                <button mat-raised-button class="button-proximity mt-3" (click)="previewReport(audit)">
-                    View Full Report
+                <button mat-raised-button color="primary" class="button-proximity mt-3" (click)="previewReport(audit)"
+                    [disabled]="loadingReport">
+                    Ver reporte completo
                     <mat-icon>article</mat-icon>
                 </button>
             </section>

@@ -1,6 +1,6 @@
 <app-navbar></app-navbar>
 <div class="container">
-  <app-page-description title="Crear auditoria" subtitle="Cree y actualice auditorias"></app-page-description>
+  <app-page-description title="Crear auditoría" subtitle="Cree y gestione las auditorías"></app-page-description>
   <mat-card class="audit-card-stepper" *ngIf="!isEditState">
     <mat-card-content>
       <section>
@@ -10,8 +10,8 @@
               <form [formGroup]="" class="form-step">
                 <ng-template matStepLabel>Empresa</ng-template>
                 <mat-form-field appearance="fill" class="full-field">
-                  <mat-label i18n>Enterprise</mat-label>
-                  <input type="text" aria-label="Enterprise" matInput [formControl]="enterpriseCtrl"
+                  <mat-label i18n>Empresa</mat-label>
+                  <input type="text" aria-label="Empresa" matInput [formControl]="enterpriseCtrl"
                     [matAutocomplete]="autoEnterprise">
                   <mat-autocomplete autoActiveFirstOption #autoEnterprise="matAutocomplete"
                     [displayWith]="displayEnterprise" (optionSelected)="onEnterpriseSelected($event)">
@@ -21,7 +21,7 @@
                   </mat-autocomplete>
                 </mat-form-field>
                 <div>
-                  <button mat-raised-button matStepperNext>Siguiente</button>
+                  <button mat-raised-button color="primary" matStepperNext [disabled]="firstFormGroup.invalid">Siguiente</button>
                 </div>
               </form>
             </div>
@@ -31,8 +31,8 @@
               <form [formGroup]="secondFormGroup">
                 <ng-template matStepLabel>Tipo de auditoría</ng-template>
                 <mat-form-field appearance="fill" class="full-field">
-                  <mat-label i18n>Tipo</mat-label>
-                  <input type="text" aria-label="Tipo" matInput formControlName="itemType"
+                  <mat-label i18n>Tipo de auditoría</mat-label>
+                  <input type="text" aria-label="Tipo de auditoría" matInput formControlName="itemType"
                     [matAutocomplete]="autoItems">
                   <mat-autocomplete autoActiveFirstOption #autoItems="matAutocomplete" [displayWith]="displayAuditItem"
                     (optionSelected)="onAuditTypeChange($event)">
@@ -43,13 +43,13 @@
                 </mat-form-field>
                 <div>
                   <button mat-raised-button matStepperPrevious class="m-r-10">Anterior</button>
-                  <button mat-raised-button matStepperNext>Siguiente</button>
+                  <button mat-raised-button color="primary" matStepperNext [disabled]="secondFormGroup.invalid">Siguiente</button>
                 </div>
               </form>
             </div>
           </mat-step>
           <mat-step>
-            <ng-template matStepLabel>Items a auditar</ng-template>
+            <ng-template matStepLabel>Ítems a auditar</ng-template>
             <div class="step-container" *ngIf="auditCandidate?.auditItems?.length > 0">
               <app-edit-audit 
                 [audit]="auditCandidate" 
@@ -66,17 +66,18 @@
             </div>
             <div class="m-t-20">
               <button mat-raised-button matStepperPrevious class="m-r-10">Anterior</button>
-              <button mat-raised-button matStepperNext>Siguiente</button>
+              <button mat-raised-button color="primary" matStepperNext [disabled]="!auditCandidate?.auditItems?.length">Siguiente</button>
             </div>
           </mat-step>
           <mat-step>
             <div class="step-container">
-              <ng-template matStepLabel>Listo</ng-template>
-              <p>Todo listo.</p>
-              <p>Crearas la auditoria para la empresa {{ enterpriseCtrl?.value?.name }}</p>
+              <ng-template matStepLabel>Confirmar</ng-template>
+              <p>Revise los datos antes de crear la auditoría.</p>
+              <p>Se creará la auditoría de la empresa {{ enterpriseCtrl?.value?.name }}.</p>
               <div>
-                <button mat-raised-button matStepperPrevious class="m-r-10">Atras</button>
-                <button mat-raised-button (click)="onInitializeAudit()">
+                <button mat-raised-button matStepperPrevious class="m-r-10">Atrás</button>
+                <button mat-raised-button color="primary" (click)="onInitializeAudit()"
+                  [disabled]="creating || !auditCandidate?.enterprise?.id || !auditCandidate?.auditType?.id || !auditCandidate?.auditItems?.length">
                   <span i18n>Crear</span>
                 </button>
               </div>
@@ -103,7 +104,7 @@
     </app-edit-audit>
     <div class="m-t-20">
       <button mat-raised-button (click)="onCloseEdition()">
-        Close
+        Cerrar
         <mat-icon>close</mat-icon>
       </button>
     </div>
@@ -118,20 +119,21 @@
           <span>{{audit.createdAt | date: 'dd/MM/yyyy'}}</span>
           <span>
             <mat-chip-listbox>
-              <mat-chip-option [selected]="audit?.status === 'completed'" disabled>{{audit.status}}</mat-chip-option>
+              <mat-chip-option [selected]="audit?.status === 'completed'" disabled>{{ audit.status | auditStatus }}</mat-chip-option>
             </mat-chip-listbox>
           </span>
-          <button mat-icon-button [matMenuTriggerFor]="menu" [disabled]="audit.status === 'completed'">
+          <button mat-icon-button [matMenuTriggerFor]="menu" [disabled]="audit.status === 'completed'"
+            aria-label="Mostrar opciones del menú">
             <mat-icon>more_vert</mat-icon>
           </button>
           <mat-menu #menu="matMenu">
             <button mat-menu-item (click)="onEditAudit(audit)">
               <mat-icon>edit</mat-icon>
-              <span>Edit</span>
+              <span>Editar</span>
             </button>
             <button mat-menu-item (click)="onCompleteAudit(audit)">
               <mat-icon>check</mat-icon>
-              <span>Complete</span>
+              <span>Completar</span>
             </button>
           </mat-menu>
         </div>

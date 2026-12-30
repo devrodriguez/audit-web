@@ -37,7 +37,7 @@ export class AuditorComponent implements OnInit {
     .subscribe(saved => {
       this.loading = false;
       if (saved) {
-        this.presentSnackBar('Auditor created!')
+        this.presentSnackBar('Auditor creado')
         this.loadAuditors()
       }
     })
@@ -49,24 +49,29 @@ export class AuditorComponent implements OnInit {
       width: '400px',
       data: {
         title: 'Confirmar eliminación',
-        message: `¿Está seguro que desea eliminar al auditor "${auditor.name} ${auditor.lastName}"?`,
+        message: `¿Está seguro de que desea eliminar al auditor "${auditor.name} ${auditor.lastName}"?`,
         confirmText: 'Eliminar',
         cancelText: 'Cancelar'
       }
     }).afterClosed().subscribe((result) => {
-      this.loading = false;
-      if (result?.confirmed) {
-        this.auditorSrv
-        .removeAuditor(auditor.id)
-        .then(res => {
-          this.presentSnackBar('Auditor deleted!')
-          this.loadAuditors()
-        })
-        .catch(err => {
-          console.error(err)
-          this.presentSnackBar('Error deleting auditor')
-        })
+      if (!result?.confirmed) {
+        this.loading = false;
+        return;
       }
+
+      this.auditorSrv
+      .removeAuditor(auditor.id)
+      .then(res => {
+        this.presentSnackBar('Auditor eliminado')
+        this.loadAuditors()
+      })
+      .catch(err => {
+        console.error(err)
+        this.presentSnackBar('No se pudo eliminar el auditor')
+      })
+      .finally(() => {
+        this.loading = false;
+      })
     })
   }
 
@@ -80,7 +85,7 @@ export class AuditorComponent implements OnInit {
     .subscribe(saved => {
       this.loading = false;
       if (saved) {
-        this.presentSnackBar('Auditor updated!')
+        this.presentSnackBar('Auditor actualizado')
       }
     })
   }

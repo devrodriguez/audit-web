@@ -1,24 +1,24 @@
-<h2 mat-dialog-title>{{isEditMode ? 'Editar auditor' : 'Nuevo auditor'}}</h2>
+<h2 mat-dialog-title>{{isEditMode ? 'Editar auditor' : 'Crear auditor'}}</h2>
 <div mat-dialog-content>
     <form [formGroup]="editForm" (ngSubmit)="save()">
         <mat-form-field class="full-field">
-            <mat-label>Name</mat-label>
+            <mat-label>Nombre</mat-label>
             <input type="text" formControlName="name" matInput>
-            <mat-error *ngIf="editForm.controls.name.invalid && (editForm.controls.name.dirty || editForm.controls.name.touched)">Name is required</mat-error>
+            <mat-error *ngIf="editForm.controls.name.invalid && (editForm.controls.name.dirty || editForm.controls.name.touched)">El nombre es obligatorio</mat-error>
         </mat-form-field>
         <mat-form-field class="full-field">
-            <mat-label>Last Name</mat-label>
+            <mat-label>Apellido</mat-label>
             <input type="text" formControlName="lastName" matInput>
-            <mat-error *ngIf="editForm.controls.lastName.invalid && (editForm.controls.lastName.dirty || editForm.controls.lastName.touched)">Last Name is required</mat-error>
+            <mat-error *ngIf="editForm.controls.lastName.invalid && (editForm.controls.lastName.dirty || editForm.controls.lastName.touched)">El apellido es obligatorio</mat-error>
         </mat-form-field>
         <mat-form-field class="full-field">
-            <mat-label>Email</mat-label>
+            <mat-label>Correo electrónico</mat-label>
             <input type="email" formControlName="email" matInput>
-            <mat-error *ngIf="editForm.controls.email.errors?.required && (editForm.controls.email.dirty || editForm.controls.email.touched)">Email is required</mat-error>
-            <mat-error *ngIf="editForm.controls.email.errors?.pattern">Email not valid</mat-error>
+            <mat-error *ngIf="editForm.controls.email.errors?.required && (editForm.controls.email.dirty || editForm.controls.email.touched)">El correo electrónico es obligatorio</mat-error>
+            <mat-error *ngIf="editForm.controls.email.errors?.pattern">El correo electrónico no es válido</mat-error>
         </mat-form-field>
         <p class="history-notice" *ngIf="isEditMode">
-            <small>Las auditorias y reportes historicos conservan el nombre con el que fueron firmados.</small>
+            <small>Las auditorías y reportes históricos conservan el nombre del auditor registrado originalmente.</small>
         </p>
         <p class="save-error" *ngIf="saveError">
             <small>{{saveError}}</small>

@@ -15,7 +15,7 @@ import { FileService } from 'src/app/services/file.service';
 import { NotificationService } from 'src/app/services/notification.service';
 
 import { AUDIT_STATUS_COMPLETED, AUDIT_STATUS_PENDING } from 'src/app/constants/audit-status';
-import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
 import { MatAutocomplete } from '@angular/material/autocomplete';
 
 @Component({
@@ -29,12 +29,13 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
   @ViewChild('stepper') stepper: MatStepper;
 
   /** Form Controls */
-  auditTypeCtrl = new FormControl('', [Validators.required])
-  enterpriseCtrl = new FormControl('', [Validators.required])
+  auditTypeCtrl = new FormControl('', [Validators.required, CreateAuditComponent.requireOptionSelection])
+  enterpriseCtrl = new FormControl('', [Validators.required, CreateAuditComponent.requireOptionSelection])
 
   /** State */
   public htmlData: string
   public isEditState: boolean = false
+  public creating: boolean = false
   public audits: Audit[] = []
   public auditors: Auditor[] = []
   public enterprises: Enterprise[] = []
@@ -103,6 +104,11 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
     this.destroyer$.complete()
   }
 
+  private static requireOptionSelection(control: AbstractControl): ValidationErrors | null {
+    const value = control.value
+    return value && typeof value === 'object' ? null : { selectionRequired: true }
+  }
+
   firstFormGroup = this._formBuilder.group({
     enterprise: this.enterpriseCtrl,
   })
@@ -119,7 +125,7 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           console.error(err)
-          this.notifySrv.showError('Error al cargar las auditorías')
+          this.notifySrv.showError('No se pudieron cargar las auditorías')
         }
       })
   }
@@ -157,40 +163,46 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
 
   /** Events */
   onInitializeAudit() {
+    if (this.creating) return
+
     if (!this.auditCandidate?.enterprise?.id) {
-      this.notifySrv.showWarning('Enterprise is required!')
+      this.notifySrv.showWarning('La empresa es obligatoria')
       return
     }
 
     const foundAudit = this.audits.find(audit => audit.enterprise.id == this.auditCandidate.enterprise.id && audit.status === AUDIT_STATUS_PENDING)
     if (foundAudit) {
-      this.notifySrv.showWarning(`Audit for enterprise ${this.auditCandidate.enterprise.name} already exist and is ${foundAudit.status}!`)
+      this.notifySrv.showWarning(`Ya existe una auditoría pendiente de la empresa ${this.auditCandidate.enterprise.name}`)
       return
     }
 
     if (!this.auditCandidate?.auditItems?.length) {
-      this.notifySrv.showWarning('Audit items are required!')
+      this.notifySrv.showWarning('La auditoría debe tener al menos un ítem')
       return
     }
 
     if (this.auditCandidate?.auditType?.id == null) {
-      this.notifySrv.showWarning('Audit type is required!')
+      this.notifySrv.showWarning('El tipo de auditoría es obligatorio')
       return
     }
 
     this.auditCandidate.createdAt = new Date().getTime()
     this.auditCandidate.status = AUDIT_STATUS_PENDING
+    this.creating = true
 
     this.auditSrv
       .createAudit(this.auditCandidate)
       .then(docRef => {
         this.auditCandidate = {} as Audit
         this.stepper.reset()
-        this.notifySrv.showSuccess('Auditoria creada correctamente')
+        this.notifySrv.showSuccess('Auditoría creada')
       })
       .catch(err => {
         console.error(err);
-        this.notifySrv.showError('Error al crear auditoria')
+        this.notifySrv.showError('No se pudo crear la auditoría')
+      })
+      .finally(() => {
+        this.creating = false
       })
   }
 
@@ -208,7 +220,7 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           console.error(err)
-          this.notifySrv.showError('Error al cargar los items de la auditoría')
+          this.notifySrv.showError('No se pudieron cargar los ítems de la auditoría')
         }
       })
 
@@ -219,11 +231,11 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
   onCompleteAudit(audit: Audit) {
     const itemsWithNoAuditor = audit.auditItems.filter(item => item.auditor == null)
     if (itemsWithNoAuditor.length > 0) {
-      this.notifySrv.showWarning('All items must have a assigned auditor!')
+      this.notifySrv.showWarning('Todos los ítems deben tener un auditor asignado')
       return
     }
 
-    if (!confirm(`Estas seguro de completar la auditoría ${audit?.enterprise?.name}`)) return
+    if (!confirm(`¿Está seguro de que desea completar la auditoría de ${audit?.enterprise?.name}?`)) return
 
     audit.status = AUDIT_STATUS_COMPLETED
     audit.completedAt = new Date().getTime()
@@ -231,11 +243,11 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
     this.auditSrv
       .upsertAudit(audit)
       .then(res => {
-        this.notifySrv.showSuccess('Audit completed!')
+        this.notifySrv.showSuccess('Auditoría completada')
       })
       .catch(err => {
         console.error(err)
-        this.notifySrv.showError('Can not audit complete!')
+        this.notifySrv.showError('No se pudo completar la auditoría')
       })
   }
 
@@ -252,10 +264,10 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
 
       gitem.files = gitem.files ? [...gitem.files, fileItem] : [fileItem]
       this.auditSrv.upsertAudit(this.auditCandidate)
-      this.notifySrv.showSuccess('File attached!')
+      this.notifySrv.showSuccess('Archivo adjuntado')
     } catch (err) {
       console.error(err)
-      this.notifySrv.showError('Can not upload file!')
+      this.notifySrv.showError('No se pudo adjuntar el archivo')
     }
   }
 
@@ -265,10 +277,10 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
       const fileIdx = gitem.files.findIndex(item => item.name == file.name)
       gitem.files.splice(fileIdx, 1)
       await this.auditSrv.upsertAudit(this.auditCandidate)
-      this.notifySrv.showSuccess('File deleted!')
+      this.notifySrv.showSuccess('Archivo eliminado')
     } catch (err) {
       console.error(err)
-      this.notifySrv.showError('Can not delete file!')
+      this.notifySrv.showError('No se pudo eliminar el archivo')
     }
   }
 
@@ -290,7 +302,7 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           console.error(err)
-          this.notifySrv.showError('Error al cargar los items de la auditoría')
+          this.notifySrv.showError('No se pudieron cargar los ítems de la auditoría')
         }
       })
   }
@@ -327,14 +339,14 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
     this.auditSrv
       .upsertAudit(this.auditEditable)
       .then(res => {
-        this.notifySrv.showSuccess('Auditor updated!')
+        this.notifySrv.showSuccess('Auditor actualizado')
       })
       .catch(err => {
         console.error(err)
         // Revertimos la foto actual ante fallo de persistencia.
         this.auditEditable.auditItems[index].auditor = prevSnapshot
         this.auditEditable.auditorChangeLog.pop()
-        this.notifySrv.showError('Can not update auditor!')
+        this.notifySrv.showError('No se pudo actualizar el auditor')
       })
   }
 
@@ -345,6 +357,6 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.notifySrv.showSuccess('Item agregado')
+    this.notifySrv.showSuccess('Ítem agregado')
   }
 }

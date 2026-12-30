@@ -1,13 +1,13 @@
 <app-navbar></app-navbar>
 <div class="container">
     <app-page-description
-        title="Auditor"
+        title="Auditores"
         subtitle="Cree, actualice y elimine auditores"
     ></app-page-description>
     <section class="actions-row">
-        <button mat-raised-button color="primary" (click)="createAuditor()">
+        <button mat-raised-button color="primary" (click)="createAuditor()" [disabled]="loading">
             <mat-icon>add</mat-icon>
-            Nuevo auditor
+            Crear auditor
         </button>
     </section>
     <section class="list-section">
@@ -16,15 +16,16 @@
                 <mat-card-content>
                     <div class="audit-card-content">
                         <span>{{auditor.name}} {{auditor.lastName}}</span>
-                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Show menu options">
+                        <button mat-icon-button [matMenuTriggerFor]="menu" [disabled]="loading"
+                            aria-label="Mostrar opciones del menú">
                             <mat-icon>more_vert</mat-icon>
                         </button>
                         <mat-menu #menu="matMenu">
-                            <button mat-menu-item (click)="editAuditor(auditor)">
-                                <span>Edit</span>
+                            <button mat-menu-item (click)="editAuditor(auditor)" [disabled]="loading">
+                                <span>Editar</span>
                             </button>
-                            <button mat-menu-item (click)="deleteAuditor(auditor)">
-                                <span>Delete</span>
+                            <button mat-menu-item (click)="deleteAuditor(auditor)" [disabled]="loading">
+                                <span>Eliminar</span>
                             </button>
                         </mat-menu>
                     </div>

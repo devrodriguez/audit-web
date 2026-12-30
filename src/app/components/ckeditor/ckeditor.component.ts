@@ -14,7 +14,9 @@ import { AuditService } from 'src/app/services/audit.service';
 export class CkeditorComponent implements OnInit {
   public itemReport: ItemReport = {} as ItemReport
   public isEditable: boolean
+  public saving: boolean = false
   public ckEditorConfig = {
+    language: 'es',
     licenseKey: 'eyJhbGciOiJFUzI1NiJ9.eyJleHAiOjE3NjE3ODIzOTksImp0aSI6IjVmZDcyOWNiLWY3NmUtNGY0Mi05YmE5LWJhMzM4OTU0NThkZSIsInVzYWdlRW5kcG9pbnQiOiJodHRwczovL3Byb3h5LWV2ZW50LmNrZWRpdG9yLmNvbSIsImRpc3RyaWJ1dGlvbkNoYW5uZWwiOlsiY2xvdWQiLCJkcnVwYWwiLCJzaCJdLCJ3aGl0ZUxhYmVsIjp0cnVlLCJsaWNlbnNlVHlwZSI6InRyaWFsIiwiZmVhdHVyZXMiOlsiKiJdLCJ2YyI6ImM3ODRiYzY5In0.ln_pPtZ0Kq_dEIhAK3i8fomlUtyOFxdzIHrefdcLg5jyZh3eojPMDzgTYmK8m3Deyy0Yb1ex3eEbg9uTDjZUZA',
     exportPdf: {
       converterOptions: {
@@ -114,7 +116,7 @@ export class CkeditorComponent implements OnInit {
               // Validar tamaño del archivo (5MB máximo)
               const maxSize = 5 * 1024 * 1024; // 5MB
               if (file.size > maxSize) {
-                reject('El archivo es demasiado grande. Máximo 5MB');
+                reject('El archivo es demasiado grande (máximo 5 MB)');
                 return;
               }
 
@@ -156,19 +158,19 @@ export class CkeditorComponent implements OnInit {
                 };
                 
                 img.onerror = () => {
-                  reject('Error al procesar la imagen');
+                  reject('No se pudo procesar la imagen');
                 };
                 
                 img.src = reader.result as string;
               };
               
               reader.onerror = () => {
-                reject('Error al leer el archivo');
+                reject('No se pudo leer el archivo');
               };
               
               reader.readAsDataURL(file);
             }).catch((error: any) => {
-              reject('Error al obtener el archivo: ' + error.message);
+              reject('No se pudo obtener el archivo: ' + error.message);
             });
           });
         },
@@ -181,13 +183,19 @@ export class CkeditorComponent implements OnInit {
   }
 
   saveData() {
+    if (this.saving) return
+
+    this.saving = true
     this.auditSrv.updateItemReport(this.itemReport)
       .then(() => {
-        this.presentSnack('Información guardada')
+        this.presentSnack('Reporte guardado')
       })
       .catch(err => {
         console.error(err)
-        this.presentSnack('La información no se ha guardado. Intente de nuevo')
+        this.presentSnack('No se pudo guardar el reporte')
+      })
+      .finally(() => {
+        this.saving = false
       })
   }
 

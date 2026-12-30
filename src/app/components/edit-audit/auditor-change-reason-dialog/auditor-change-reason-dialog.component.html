@@ -1,6 +1,6 @@
 <h2 mat-dialog-title>Motivo del cambio de auditor</h2>
 <div mat-dialog-content>
-  <p *ngIf="data.auditItemName"><small>Item: <strong>{{data.auditItemName}}</strong></small></p>
+  <p *ngIf="data.auditItemName"><small>Ítem: <strong>{{data.auditItemName}}</strong></small></p>
   <p><small>
     {{data.prevAuditor?.name}} {{data.prevAuditor?.lastName}}
     &nbsp;→&nbsp;
@@ -11,10 +11,10 @@
       <mat-label>Motivo (obligatorio)</mat-label>
       <textarea matInput rows="3" formControlName="reason" placeholder="Ej: conflicto de interés, competencia, baja..."></textarea>
       <mat-error *ngIf="reasonForm.controls.reason.errors?.required">El motivo es obligatorio</mat-error>
-      <mat-error *ngIf="reasonForm.controls.reason.errors?.minlength">Mínimo 3 caracteres</mat-error>
+      <mat-error *ngIf="reasonForm.controls.reason.errors?.minlength">El motivo debe tener al menos 3 caracteres</mat-error>
     </mat-form-field>
   </form>
-  <p><small>Solo cambia la foto actual de esta auditoría. El maestro de auditores se conserva.</small></p>
+  <p><small>El cambio solo aplica a esta auditoría. Los datos del auditor no se modifican.</small></p>
 </div>
 <div mat-dialog-actions align="end">
   <button mat-button (click)="cancel()">Cancelar</button>

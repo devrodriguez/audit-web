@@ -168,7 +168,7 @@ export class EditAuditComponent implements OnInit {
   addNewItem(event: any, item: AuditItem) {
     const exists = this.audit.auditItems.some(auditItem => auditItem.id === item.id);
     if (exists) {
-      this.onAddNewItem.emit({ event, error: new Error('Item already exists') });
+      this.onAddNewItem.emit({ event, error: new Error('El ítem ya existe') });
       return;
     }
 

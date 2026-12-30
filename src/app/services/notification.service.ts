@@ -8,28 +8,28 @@ export class NotificationService {
   constructor(private snackBar: MatSnackBar) {}
 
   showSuccess(message: string): void {
-    this.snackBar.open(message, 'Close', {
+    this.snackBar.open(message, 'Cerrar', {
       duration: 3000,
       panelClass: ['success-snackbar']
     });
   }
 
   showError(message: string): void {
-    this.snackBar.open(message, 'Close', {
+    this.snackBar.open(message, 'Cerrar', {
       duration: 3000,
       panelClass: ['error-snackbar']
     });
   }
 
   showWarning(message: string): void {
-    this.snackBar.open(message, 'Close', {
+    this.snackBar.open(message, 'Cerrar', {
       duration: 3000,
       panelClass: ['warning-snackbar']
     });
   }
 
   showInfo(message: string): void {
-    this.snackBar.open(message, 'Close', {
+    this.snackBar.open(message, 'Cerrar', {
       duration: 3000,
       panelClass: ['info-snackbar']
     });

@@ -14,6 +14,7 @@ import { CkeditorComponent } from 'src/app/components/ckeditor/ckeditor.componen
 })
 export class ListAuditComponent implements OnInit {
   auditsList$: Observable<Audit[]>;
+  loadingReport: boolean = false;
 
   constructor(
     private readonly matDialog: MatDialog,
@@ -30,6 +31,9 @@ export class ListAuditComponent implements OnInit {
   }
 
   previewReport(audit: Audit) {
+    if (this.loadingReport) return
+
+    this.loadingReport = true
     this.auditSrv.getAuditItemsReport(audit.id)
       .pipe(take(1))
       .subscribe({
@@ -48,6 +52,7 @@ export class ListAuditComponent implements OnInit {
               itemReport,
             }
           })
+          this.loadingReport = false
           dialogRef.afterClosed()
             .pipe(take(1))
             .subscribe(res => {
@@ -56,6 +61,7 @@ export class ListAuditComponent implements OnInit {
         },
         error: (err) => {
           console.error(err)
+          this.loadingReport = false
         }
       })
   }

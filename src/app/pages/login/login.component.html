@@ -5,20 +5,21 @@
             <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
                 <p>
                     <mat-form-field>
-                        <mat-label>Email</mat-label>
+                        <mat-label>Correo electrónico</mat-label>
                         <input type="email" formControlName="email" matInput>
-                        <mat-error *ngIf="loginForm.invalid && (loginForm.controls.email.dirty || loginForm.controls.email.touched)">Email is required</mat-error>
+                        <mat-error *ngIf="loginForm.controls.email.errors?.required && (loginForm.controls.email.dirty || loginForm.controls.email.touched)">El correo electrónico es obligatorio</mat-error>
+                        <mat-error *ngIf="loginForm.controls.email.errors?.email && (loginForm.controls.email.dirty || loginForm.controls.email.touched)">El correo electrónico no es válido</mat-error>
                     </mat-form-field>
                 </p>
                 <p>
                     <mat-form-field>
-                        <mat-label>Password</mat-label>
+                        <mat-label>Contraseña</mat-label>
                         <input type="password" formControlName="password" matInput>
-                        <mat-error *ngIf="loginForm.invalid && (loginForm.controls.password.dirty || loginForm.controls.password.touched)">Password is required</mat-error>
+                        <mat-error *ngIf="loginForm.invalid && (loginForm.controls.password.dirty || loginForm.controls.password.touched)">La contraseña es obligatoria</mat-error>
                     </mat-form-field>
                 </p>
                 <div class="login-button">
-                    <button type="submit" mat-raised-button color="primary" [disabled]="loginForm.invalid">Login</button>
+                    <button type="submit" mat-raised-button color="primary" [disabled]="loginForm.invalid || submitting">Iniciar sesión</button>
                 </div>
             </form>
         </mat-card-content>

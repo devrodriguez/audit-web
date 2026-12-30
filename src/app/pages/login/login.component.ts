@@ -12,6 +12,7 @@ import { AuthService } from 'src/app/services/auth.service';
 })
 export class LoginComponent implements OnInit {
   public loginForm: FormGroup
+  public submitting: boolean = false
 
   constructor(
     private readonly matSnackBar: MatSnackBar,
@@ -27,13 +28,16 @@ export class LoginComponent implements OnInit {
   }
 
   async onSubmit() {
-    if (this.loginForm.valid) {
+    if (this.loginForm.valid && !this.submitting) {
+      this.submitting = true
       try {
         await this.authSrv.signIn(this.loginForm.value)
         this.router.navigateByUrl('dashboard', { replaceUrl: true })
       } catch (err) {
-        this.presentSnackBar('Email or password incorrect')
+        this.presentSnackBar('Correo electrónico o contraseña incorrectos')
         console.error(err)
+      } finally {
+        this.submitting = false
       }
     }
   }

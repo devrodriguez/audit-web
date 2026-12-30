@@ -1,34 +1,34 @@
 <app-navbar></app-navbar>
 <div class="container">
     <app-page-description
-        title="Audit Items"
-        subtitle="Cree, actualice o elimine items utilizados para realizar auditorias"
+        title="Ítems de auditoría"
+        subtitle="Cree, actualice o elimine ítems de auditoría"
     ></app-page-description>
     <section>
         <mat-card>
             <mat-card-content>
-                <form [formGroup]="itemFormGrp" #itemsForm="ngForm" (ngSubmit)="onSubmitForm()">
+                <form [formGroup]="itemFormGrp" (ngSubmit)="onSubmitForm()">
                     <div class="data-container">
                         <mat-form-field>
-                            <mat-label>Type</mat-label>
+                            <mat-label>Tipo de auditoría</mat-label>
                             <mat-select formControlName="auditType" #selected>
                                 <mat-option *ngFor="let auditType of auditItemTypes" [value]="auditType">{{auditType.name}}</mat-option>
                             </mat-select>
                         </mat-form-field>
                         <mat-form-field style="margin-left: 10px;">
-                            <mat-label>Name</mat-label>
+                            <mat-label>Nombre</mat-label>
                             <input type="text" formControlName="name" matInput>
                         </mat-form-field>
                     </div>
                     <mat-form-field appearance="fill" class="form-description">
-                        <mat-label>Description</mat-label>
+                        <mat-label>Descripción</mat-label>
                         <textarea matInput maxlength="240" formControlName="description" rows="4"></textarea>
                         <mat-hint align="end">{{itemFormGrp.get('description').value?.length || 0}}/240</mat-hint>
                     </mat-form-field>
                     <p>
-                        <button mat-raised-button color="primary" [disabled]="itemsForm.invalid">
+                        <button mat-raised-button color="primary" [disabled]="itemFormGrp.invalid || saving">
                             <mat-icon>save</mat-icon>
-                            Save
+                            Guardar
                         </button>
                     </p>
                 </form>
@@ -42,15 +42,15 @@
                     <div class="audit-card-content">
                         <span>{{aItems.type.name}}</span>
                         <span>{{aItems.name}}</span>
-                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Show menu options">
+                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Mostrar opciones del menú">
                             <mat-icon>more_vert</mat-icon>
                         </button>
                         <mat-menu #menu="matMenu">
                             <button mat-menu-item>
-                                <span>Edit</span>
+                                <span>Editar</span>
                             </button>
                             <button mat-menu-item>
-                                <span>Delete</span>
+                                <span>Eliminar</span>
                             </button>
                         </mat-menu>
                     </div>

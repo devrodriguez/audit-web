@@ -4,6 +4,7 @@ import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Audit } from 'src/app/interfaces/audit';
 import { AuditService } from 'src/app/services/audit.service';
+import { getAuditStatusLabel } from 'src/app/pipes/audit-status.pipe';
 
 @Component({
   selector: 'app-audit-report',
@@ -37,6 +38,7 @@ export class AuditReportComponent implements OnInit, AfterViewInit {
           
           if(
             data.status.trim().toLowerCase().indexOf(filter) >= 0 ||
+            getAuditStatusLabel(data.status).trim().toLowerCase().indexOf(filter) >= 0 ||
             data.enterprise.name.trim().toLowerCase().indexOf(filter) >= 0 ||
             data.auditType.name.trim().toLowerCase().indexOf(filter) >= 0 ||
             data.auditItems.find(gi => gi.auditor && gi.auditor.name.trim().toLowerCase().indexOf(filter) >= 0 )
