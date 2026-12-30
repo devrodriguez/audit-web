@@ -5,3 +5,25 @@
 .small-text {
     font-size: 8px;
 }
+
+.sticky-toolbar {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    // Remove white border/box-shadow from toolbar
+    // background: var(--mat-toolbar-background, var(--mat-primary));
+}
+
+// Button styles to ensure no white borders
+.toolbar-button {
+    // Remove any default borders
+    border: none;
+    // Ensure transparent background for mat-button
+    &.mat-button {
+        background: transparent;
+        &:hover {
+            background: rgba(0,0,0,0.04);
+        }
+    }
+}
