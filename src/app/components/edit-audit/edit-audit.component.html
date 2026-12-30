@@ -2,14 +2,14 @@
     <mat-card class="audit-information-card" *ngIf="isTitleEnabled">
         <mat-card-content>
             <h4><b>{{audit.enterprise.name}}</b></h4>
-            <p><small>Auditoria creada el {{audit.createdAt | date: 'dd/MM/yyyy'}}</small></p>
+            <p><small>Auditoría creada el {{audit.createdAt | date: 'dd/MM/yyyy'}}</small></p>
         </mat-card-content>
     </mat-card>
     <div class="container-scrollable">
         <form [formGroup]="auditForm">
             <div formArrayName="auditItems">
                 <div *ngIf="additionalItems.length > 0">
-                    <h3>Items no incluidos</h3>
+                    <h3>Ítems no incluidos</h3>
                     <mat-card *ngFor="let item of additionalItems" class="audit-card">
                         <mat-card-content>
                             <div class="audit-card-content">
@@ -19,20 +19,21 @@
                                         <em>{{item.description}}</em>
                                     </p>
                                 </div>
-                                <button mat-icon-button [matMenuTriggerFor]="menu">
+                                <button mat-icon-button [matMenuTriggerFor]="menu"
+                                    aria-label="Mostrar opciones del menú">
                                     <mat-icon>more_vert</mat-icon>
                                 </button>
                                 <mat-menu #menu="matMenu">
                                     <button mat-menu-item (click)="addNewItem($event, item)">
                                         <mat-icon>edit</mat-icon>
-                                        <span>Add</span>
+                                        <span>Agregar</span>
                                     </button>
                                 </mat-menu>
                             </div>
                         </mat-card-content>
                     </mat-card>
                 </div>
-                <h3 *ngIf="isTitleEnabled">Items para auditar</h3>
+                <h3 *ngIf="isTitleEnabled">Ítems para auditar</h3>
                 <mat-accordion>
                     <mat-expansion-panel *ngFor="let gitem of auditItemsFormArr.controls; let i = index"
                         [formGroupName]="i">
@@ -44,7 +45,7 @@
                         </p>
                         <div *ngIf="isAuditorShow">
                             <div *ngIf="!isAuditorEditable && audit.auditItems[i].auditor">
-                                <p><small>Auditado por</small>&nbsp;{{audit.auditItems[i].auditor?.name}} {{audit.auditItems[i].auditor?.lastName}}</p>
+                                <p><small>Auditor asignado</small>&nbsp;{{audit.auditItems[i].auditor?.name}} {{audit.auditItems[i].auditor?.lastName}}</p>
                             </div>
                             <mat-form-field appearance="fill" class="full-field" *ngIf="isAuditorEditable">
                                 <mat-label>Auditor</mat-label>
@@ -59,16 +60,16 @@
                                 </mat-select>
                             </mat-form-field>
                         </div>
-                        <button mat-raised-button class="button-proximity" (click)="onShowEditor(audit.auditItems[i])"
-                            *ngIf="isEditorEnabled">
-                            Show Editor
+                        <button mat-raised-button color="primary" class="button-proximity"
+                            (click)="onShowEditor(audit.auditItems[i])" *ngIf="isEditorEnabled">
+                            Editar reporte
                             <mat-icon>edit</mat-icon>
                         </button>
                         <input hidden type="file" id="file" #fileInput class="button-proximity"
                             (change)="fileSelected($event, audit.auditItems[i])">
-                        <button mat-raised-button (click)="fileInput.click()" *ngIf="isFileEnabled">
+                        <button mat-stroked-button (click)="fileInput.click()" *ngIf="isFileEnabled">
                             <mat-icon>attach_file</mat-icon>
-                            Add file
+                            Adjuntar archivo
                         </button>
                         <mat-list class="files-list">
                             <mat-list-item *ngFor="let file of audit.auditItems[i].files">
@@ -77,7 +78,7 @@
                                     <a href="#" (click)="onDownloadFile($event, file)">{{file.name}}</a>
                                 </div>
                                 <button mat-icon-button matListItemMeta (click)="deleteFile(file, audit.auditItems[i])"
-                                    matTooltip="Delete file" *ngIf="isFileEnabled">
+                                    matTooltip="Eliminar archivo" *ngIf="isFileEnabled">
                                     <mat-icon class>delete</mat-icon>
                                 </button>
                             </mat-list-item>

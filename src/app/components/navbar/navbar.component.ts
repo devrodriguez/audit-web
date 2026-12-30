@@ -25,27 +25,27 @@ export class NavbarComponent implements OnInit {
   baseRoutes: any[] = [
     {
       routerLink: '/audit',
-      description: 'Auditoria',
+      description: 'Auditoría',
       forRoles: ['ADMIN']
     },
     {
       routerLink: '/audits',
-      description: 'Auditorias',
+      description: 'Auditorías',
       forRoles: ['ADMIN']
     },
     {
       routerLink: '/auditor',
-      description: 'Auditor',
+      description: 'Auditores',
       forRoles: ['ADMIN']
     },
     {
       routerLink: '/auditor-experience',
-      description: 'Mis Auditorias',
+      description: 'Mis auditorías',
       forRoles: ['ADMIN', 'AUDITOR']
     },
     {
       routerLink: '/audit-items',
-      description: 'Items',
+      description: 'Ítems',
       forRoles: ['ADMIN']
     },
     {

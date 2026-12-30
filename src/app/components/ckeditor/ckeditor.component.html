@@ -4,9 +4,10 @@
             [disabled]="!isEditable" (ready)="onReady($event)"></ckeditor>
     </div>
     <div mat-dialog-actions>
-        <button mat-raised-button class="button-proximity" (click)="saveData()" *ngIf="isEditable">Save</button>
-        <button mat-raised-button class="button-proximity" (click)="isEditable = false" *ngIf="isEditable">View</button>
-        <!-- <button mat-raised-button class="button-proximity" (click)="isEditable = true" *ngIf="!isEditable">Edit</button> -->
-        <button mat-raised-button class="button-proximity" mat-dialog-close>Close</button>
+        <button mat-raised-button color="primary" class="button-proximity" (click)="saveData()"
+            [disabled]="saving" *ngIf="isEditable">Guardar</button>
+        <button mat-button class="button-proximity" (click)="isEditable = false" *ngIf="isEditable">Ver</button>
+        <!-- <button mat-raised-button class="button-proximity" (click)="isEditable = true" *ngIf="!isEditable">Editar</button> -->
+        <button mat-button class="button-proximity" mat-dialog-close>Cerrar</button>
     </div>
 </div>

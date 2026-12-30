@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, NgForm, Validators } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuditItem, ItemType } from 'src/app/interfaces/audit-item';
@@ -11,9 +11,8 @@ import { GoalsService } from 'src/app/services/goals.service';
   styleUrls: ['./edit-item.component.scss']
 })
 export class EditItemComponent implements OnInit {
-  @ViewChild('itemsFrm') itemsForm!: NgForm;
-
   public itemFormGrp: FormGroup
+  public saving: boolean = false
   types: ItemType[] = [
     {
       name: 'class',
@@ -82,6 +81,8 @@ export class EditItemComponent implements OnInit {
   }
 
   onSubmitForm() {
+    if (this.saving) return
+
     const {
       auditType,
       name,
@@ -90,7 +91,7 @@ export class EditItemComponent implements OnInit {
 
     const alreadyExist = this.auditItems.find(item => item.name === name)
     if (alreadyExist) {
-      this.presentSnackBar('Item already exist!')
+      this.presentSnackBar('El ítem ya existe')
       return
     }
 
@@ -100,14 +101,17 @@ export class EditItemComponent implements OnInit {
       description,
     }
 
+    this.saving = true
     this.goalsSrv.addGoalItem(newAuditItem)
       .then(res => {
-        this.presentSnackBar('Item created')
+        this.presentSnackBar('Ítem creado')
         this.itemFormGrp.reset()
-        this.itemsForm.resetForm()
       })
       .catch(err => {
         console.error(err)
+      })
+      .finally(() => {
+        this.saving = false
       })
   }
 

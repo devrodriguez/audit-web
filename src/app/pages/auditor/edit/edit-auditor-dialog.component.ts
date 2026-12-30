@@ -68,8 +68,8 @@ export class EditAuditorDialogComponent implements OnInit {
         console.error(err);
         this.saving = false;
         this.saveError = err?.code === 'permission-denied'
-          ? 'Sin permisos para guardar. Revise las reglas de Firestore.'
-          : 'No se pudo guardar. Intente de nuevo.';
+          ? 'No se pudo guardar el auditor: no tiene permisos'
+          : 'No se pudo guardar el auditor';
       });
   }
 

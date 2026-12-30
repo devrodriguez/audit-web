@@ -86,12 +86,12 @@ export class ExperienceComponent implements OnInit, OnDestroy {
     }
 
     if (file.size > this.MAX_FILE_SIZE_MB * 1024 * 1024) {
-      this.notifySrv.showWarning(`El tamaño del archivo no debe ser mayor a ${this.MAX_FILE_SIZE_MB}MB`)
+      this.notifySrv.showWarning(`El tamaño del archivo no debe ser mayor a ${this.MAX_FILE_SIZE_MB} MB`)
       return
     }
 
     if (auditItem.files && auditItem.files.some((f: AuditItemFile) => f.name === file.name)) {
-      this.notifySrv.showWarning('El archivo ya existe en este ítem de auditoría.')
+      this.notifySrv.showWarning('El archivo ya está adjunto en este ítem de auditoría')
       return
     }
 
@@ -104,10 +104,10 @@ export class ExperienceComponent implements OnInit, OnDestroy {
 
       auditItem.files = [...(auditItem.files || []), fileItem]
       await this.auditSrv.upsertAudit(this.selectedAudit)
-      this.notifySrv.showSuccess('El archivo fue cargado correctamente.')
+      this.notifySrv.showSuccess('Archivo adjuntado')
     } catch (err) {
       console.error(err)
-      this.notifySrv.showError('No se pudo cargar el archivo')
+      this.notifySrv.showError('No se pudo adjuntar el archivo')
     }
   }
 
@@ -118,9 +118,9 @@ export class ExperienceComponent implements OnInit, OnDestroy {
       auditItem.files.splice(fileIdx, 1)
       await this.auditSrv.upsertAudit(this.selectedAudit)
 
-      this.notifySrv.showSuccess('El archivo ha sido eliminado')
+      this.notifySrv.showSuccess('Archivo eliminado')
     } catch (err) {
-      this.notifySrv.showError('No fue posible eliminar el archivo')
+      this.notifySrv.showError('No se pudo eliminar el archivo')
       console.error(err)
     }
   }

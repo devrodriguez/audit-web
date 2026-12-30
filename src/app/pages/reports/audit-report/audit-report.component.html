@@ -1,11 +1,11 @@
 <app-navbar></app-navbar>
 <div class="container">
     <app-page-description
-        title="Reporte de auditoria"
-        subtitle="Consulte, filtre y ordene los registros de auditoria"
+        title="Reporte de auditoría"
+        subtitle="Consulte, filtre y ordene los registros de auditoría"
     ></app-page-description>
     <mat-form-field class="full-field">
-        <input placeholder="Filter" matInput (keyup)="applyFilter($event.target.value)" />
+        <input placeholder="Filtrar" matInput (keyup)="applyFilter($event.target.value)" />
     </mat-form-field>
     <table mat-table matSort [dataSource]="auditDataSource">
         <ng-container matColumnDef="enterprise">
@@ -13,7 +13,7 @@
             <td mat-cell *matCellDef="let audit">{{ audit.enterprise.name }}</td>
         </ng-container>
         <ng-container matColumnDef="type">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de auditoría</th>
             <td mat-cell *matCellDef="let audit">{{ audit.auditType.name }}</td>
         </ng-container>
         <ng-container matColumnDef="audited_by">
@@ -26,7 +26,7 @@
         </ng-container>
         <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>Estado</th>
-            <td mat-cell *matCellDef="let audit">{{ audit.status }}</td>
+            <td mat-cell *matCellDef="let audit">{{ audit.status | auditStatus }}</td>
         </ng-container>
         <ng-container matColumnDef="created_at">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha de creación</th>

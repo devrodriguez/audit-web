@@ -17,7 +17,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   completedLast30Count = 0;
   pendingAudits: Audit[] = [];
 
-  doughnutChartLabels: string[] = ['Pending', 'Completed (30d)'];
+  doughnutChartLabels: string[] = ['Pendientes', 'Completadas (30 días)'];
   doughnutChartData: ChartConfiguration<'doughnut'>['data'] = {
     labels: this.doughnutChartLabels,
     datasets: [
