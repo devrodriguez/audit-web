@@ -1,6 +1,6 @@
-<mat-toolbar *ngIf="appUser" color="primary" class="mat-elevation-z8">
+<mat-toolbar *ngIf="appUser" color="primary" class="mat-elevation-z8 sticky-toolbar">
   <span>AudIt<small class="small-text m-l-10">{{version}}</small></span>
   <span class="horizontal-separator"></span>
-  <button mat-button *ngFor="let route of routes" [routerLink]="route.routerLink">{{route.description}}</button>
-  <button mat-raised-button color="accent" class="ml-5" (click)="logOut()">Cerrar sesión</button>
+  <button mat-button *ngFor="let route of routes" [routerLink]="route.routerLink" class="toolbar-button" matRippleDisabled routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{route.description}}</button>
+  <button mat-raised-button color="accent" class="ml-5 toolbar-button" (click)="logOut()" matRippleDisabled>Cerrar sesión</button>
 </mat-toolbar>

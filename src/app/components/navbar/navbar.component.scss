@@ -5,3 +5,24 @@
 .small-text {
     font-size: 8px;
 }
+
+.sticky-toolbar {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    // Remove white border/box-shadow from toolbar
+    // background: var(--mat-toolbar-background, var(--mat-primary));
+}
+
+// Button styles to ensure no white borders
+.toolbar-button {
+    border: none;
+    outline: none !important;
+}
+
+// Active route highlight
+.toolbar-button.active {
+    background: rgba(255,255,255,0.2);
+    font-weight: 500;
+}
