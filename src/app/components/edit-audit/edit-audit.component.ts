@@ -24,6 +24,7 @@ export class EditAuditComponent implements OnInit {
   @Input() isAuditorEnabled: boolean = true
   @Input() isAuditorShow: boolean = true
   @Input() isAuditorEditable: boolean = false
+  @Input() isAuditorChangeReasonEnabled: boolean = true
   @Input() isFileEnabled: boolean = true
   @Input() isEditorEnabled: boolean = true
   @Input() isTitleEnabled: boolean = true
@@ -92,6 +93,13 @@ export class EditAuditComponent implements OnInit {
 
     // No-op: mismo auditor, no se toca nada (ni foto ni maestro).
     if (prevAuditor?.id && selectedAuditor?.id && prevAuditor.id === selectedAuditor.id) return
+
+    // En creacion no aplica motivo de cambio: solo se asigna el auditor candidato.
+    if (!this.isAuditorChangeReasonEnabled) {
+      this.auditItemsFormArr.at(index).get('auditor').setValue(selectedAuditor)
+      this.onItemAuditorChange.emit({ event, index, reason: '', prevAuditor })
+      return
+    }
 
     // Motivo obligatorio en modal (ISO 19011: cambio de equipo debe documentarse).
     // Solo foto actual: el maestro `auditors` nunca se modifica desde aquí.
