@@ -170,7 +170,7 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
       return
     }
 
-    const foundAudit = this.audits.find(audit => audit.enterprise.id == this.auditCandidate.enterprise.id && audit.status === AUDIT_STATUS_PENDING)
+    const foundAudit = this.audits.find(audit => audit.enterprise?.id == this.auditCandidate.enterprise?.id && audit.status === AUDIT_STATUS_PENDING)
     if (foundAudit) {
       this.notifySrv.showWarning(`Ya existe una auditoría pendiente de la empresa ${this.auditCandidate.enterprise.name}`)
       return
@@ -316,7 +316,7 @@ export class CreateAuditComponent implements OnInit, OnDestroy {
 
     const nextAuditor = event.value as Auditor | null
     const cleanReason = (reason || '').trim()
-    if (!cleanReason) return
+    if (!cleanReason || cleanReason.length < 3) return
 
     // Solo foto actual: se muta el snapshot embebido en este audit.
     // El documento maestro en `auditors` se conserva intacto.

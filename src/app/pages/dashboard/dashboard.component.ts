@@ -30,6 +30,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   };
   doughnutChartOptions: ChartConfiguration<'doughnut'>['options'] = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: { position: 'bottom' }
     }

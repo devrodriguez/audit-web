@@ -11,7 +11,7 @@
                         <mat-form-field>
                             <mat-label>Tipo de auditoría</mat-label>
                             <mat-select formControlName="auditType" #selected>
-                                <mat-option *ngFor="let auditType of auditItemTypes" [value]="auditType">{{auditType.name}}</mat-option>
+                                <mat-option *ngFor="let auditType of auditItemTypes" [value]="auditType">{{auditType?.name}}</mat-option>
                             </mat-select>
                         </mat-form-field>
                         <mat-form-field style="margin-left: 10px;">
@@ -22,7 +22,7 @@
                     <mat-form-field appearance="fill" class="form-description">
                         <mat-label>Descripción</mat-label>
                         <textarea matInput maxlength="240" formControlName="description" rows="4"></textarea>
-                        <mat-hint align="end">{{itemFormGrp.get('description').value?.length || 0}}/240</mat-hint>
+                        <mat-hint align="end">{{itemFormGrp.get('description')?.value?.length || 0}}/240</mat-hint>
                     </mat-form-field>
                     <p>
                         <button mat-raised-button color="primary" [disabled]="itemFormGrp.invalid || saving">
